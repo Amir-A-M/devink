@@ -14,7 +14,7 @@ const Layout: FC<Props> = async ({ children }) => {
   if (user) redirect('/dashboard')
   if (error) throw error
 
-  return children
+  return <div className="flex min-h-dvh flex-col justify-center pb-[10dvh]">{children}</div>
 }
 
 export default Layout
