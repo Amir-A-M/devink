@@ -9,6 +9,8 @@ import NavigationProgress from '@/components/common/navigation/NavigationProgres
 import { siteConfig } from '@/config/site'
 import ThemeProvider from '@/libs/providers/theme-provider'
 
+import ThemeScript from './_components/ThemeScript'
+
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin'],
   display: 'swap',
@@ -56,15 +58,13 @@ export const viewport: Viewport = {
   ],
 }
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark-mode'){document.documentElement.classList.add('dark')}}catch(e){}})()`
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={beVietnamPro.className} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="preconnect" href="https://images.pexels.com" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
