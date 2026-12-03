@@ -16,7 +16,9 @@ import {
   UserIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { useState } from 'react'
 
+import LoginDialog from '@/components/auth/LoginDialog'
 import SwitchDarkMode2 from '@/components/common/site/SwitchDarkMode2'
 import Avatar from '@/libs/design/Avatar'
 import ButtonCircle from '@/libs/design/ButtonCircle'
@@ -25,7 +27,7 @@ import { Link } from '@/libs/design/link'
 import SpinLoading from '@/libs/design/spin-loading'
 import { useAuth } from '@/libs/hooks/use-auth'
 
-interface mappedUser {
+interface MappedUser {
   name: string
   email: string
   avatar: string
@@ -40,6 +42,7 @@ interface Props {
 
 export default function AvatarDropdown({ className }: Props) {
   const { user, isLoading, signOut } = useAuth()
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
 
   if (isLoading) {
     return (
@@ -52,7 +55,7 @@ export default function AvatarDropdown({ className }: Props) {
     )
   }
 
-  const mappedUser: mappedUser | null = user
+  const mappedUser: MappedUser | null = user
     ? {
         name: user.full_name,
         email: user.username,
@@ -66,13 +69,22 @@ export default function AvatarDropdown({ className }: Props) {
 
   const isLoggedIn = !!mappedUser
 
+  const handleLoginClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsLoginOpen(true)
+  }
+
   const handleLogout = (e: React.MouseEvent) => {
     e.preventDefault()
     void signOut()
   }
 
   return (
-    <Wrapper className={className} mappedUser={mappedUser}>
+    <Wrapper
+      className={className}
+      mappedUser={mappedUser}
+      loginDialog={isLoginOpen ? <LoginDialog onClose={() => setIsLoginOpen(false)} /> : null}
+    >
       {isLoggedIn ? (
         <>
           <div className="relative flex items-center gap-x-3">
@@ -110,7 +122,7 @@ export default function AvatarDropdown({ className }: Props) {
       ) : (
         <>
           <MenuItem href="/signup" icon={UserAdd02Icon} label="Sign up" />
-          <MenuItem href="/login" icon={FingerAccessIcon} label="Login" />
+          <MenuItem href="#" onClick={handleLoginClick} icon={FingerAccessIcon} label="Login" />
           <MenuItem href="/submission" icon={PlusSignCircleIcon} label="Create" />
           <MenuItem href="/reading-list" icon={Bookmark01Icon} label="Reading list" />
         </>
@@ -137,10 +149,11 @@ export default function AvatarDropdown({ className }: Props) {
 interface WrapperProps {
   children?: React.ReactNode
   className?: string
-  mappedUser?: mappedUser | null
+  mappedUser?: MappedUser | null
+  loginDialog?: React.ReactNode
 }
 
-function Wrapper({ children, className, mappedUser }: WrapperProps) {
+function Wrapper({ children, className, mappedUser, loginDialog }: WrapperProps) {
   return (
     <div className={className}>
       <Popover>
@@ -169,6 +182,7 @@ function Wrapper({ children, className, mappedUser }: WrapperProps) {
           <div className="relative flex flex-col gap-y-6 bg-white px-6 py-7 dark:bg-neutral-800">{children}</div>
         </PopoverPanel>
       </Popover>
+      {loginDialog}
     </div>
   )
 }
