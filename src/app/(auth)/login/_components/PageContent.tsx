@@ -8,7 +8,7 @@ const Page = () => {
     <div className="container">
       <h1 className="sr-only">Log in to Devink</h1>
       <div className="my-16 flex justify-center">
-        <Logo />
+        <Logo variant="withText" />
       </div>
 
       <div className="mx-auto max-w-md space-y-6">

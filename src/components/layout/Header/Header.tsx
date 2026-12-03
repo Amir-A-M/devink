@@ -33,7 +33,7 @@ const Header: FC<HeaderProps> = async ({ bottomBorder, className }) => {
           )}
         >
           <div className="flex items-center gap-x-4 sm:gap-x-5 lg:gap-x-7">
-            <Logo />
+            <Logo variant="withText" size="max-w-40" />
             <div className="h-8 border-l"></div>
             <div className="max-w-xs md:w-60 xl:w-72">
               <SearchModal type="type2" posts={searchSuggestions} />

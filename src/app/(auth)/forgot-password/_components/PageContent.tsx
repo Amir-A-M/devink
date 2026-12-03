@@ -11,7 +11,7 @@ const Page = () => {
     <div className="container">
       <h1 className="sr-only">Reset your Devink password</h1>
       <div className="my-16 flex justify-center">
-        <Logo />
+        <Logo variant="withText" />
       </div>
 
       <div className="mx-auto max-w-md space-y-6">
