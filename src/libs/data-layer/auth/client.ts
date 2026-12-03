@@ -1,14 +1,40 @@
 'use client'
 
+import { mutate } from 'swr'
+
+import { siteConfig } from '@/config/site'
 import { api } from '@/libs/api/client'
+import { swrKeys } from '@/libs/data-layer/cacheKeys'
 
 import type { LoginPayload, LoginResponse, ProfileResponse, RegisterPayload, RegisterResponse } from './types'
 
-export const login = (payload: LoginPayload) => api.post('accounts/auth/login', { json: payload }).json<LoginResponse>()
+import { LOGIN_PATH, REGISTER_PATH } from './paths'
+
+export const getProfile = () => api.get('accounts/profile/private').json<ProfileResponse>()
+
+export async function login(payload: LoginPayload) {
+  const response = await api.post(LOGIN_PATH, { json: payload }).json<LoginResponse>()
+  const profile = await getProfile()
+  await mutate(swrKeys.user, profile, { revalidate: false })
+  return response
+}
 
 export const register = (payload: RegisterPayload) =>
-  api.post('accounts/auth/register', { json: payload }).json<RegisterResponse>()
+  api.post(REGISTER_PATH, { json: payload }).json<RegisterResponse>()
 
 export const logout = () => api.post('accounts/auth/logout').json()
 
-export const getProfile = () => api.get('accounts/profile/private').json<ProfileResponse>()
+export function parseReturnPath(next: string | null) {
+  if (!next?.startsWith('/') || next.startsWith('//')) return null
+
+  const origin = siteConfig.url
+
+  try {
+    const url = new URL(next, origin)
+    if (url.origin !== origin || url.pathname.startsWith('//')) return null
+
+    return url.pathname + url.search + url.hash
+  } catch {
+    return null
+  }
+}

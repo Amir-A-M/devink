@@ -3,6 +3,8 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import useSWR from 'swr'
 
+import type { ProfileResponse } from '@/libs/data-layer/auth/types'
+
 import { getProfile, logout } from '@/libs/data-layer/auth/client'
 import { swrKeys } from '@/libs/data-layer/cacheKeys'
 import { tryCatch } from '@/libs/utils/try-catch'
@@ -13,7 +15,7 @@ export function useAuth() {
     data: user,
     isLoading,
     mutate,
-  } = useSWR(swrKeys.user, getProfile, {
+  } = useSWR<ProfileResponse | null>(swrKeys.user, getProfile, {
     shouldRetryOnError: false,
   })
 
@@ -24,7 +26,7 @@ export function useAuth() {
       toast.error('Failed to sign out. Please try again.')
       return
     }
-    await mutate(undefined, { revalidate: false })
+    await mutate(null, { revalidate: false })
     toast.success('Logged out successfully', {
       description: 'Redirecting you to login page...',
     })

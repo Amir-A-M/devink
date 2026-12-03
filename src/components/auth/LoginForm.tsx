@@ -2,14 +2,14 @@
 
 import type { SubmitEvent } from 'react'
 
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { FieldErrors, FormField } from '@/libs/design/FormField'
 
 import { getValidationErrors } from '@/libs/api/error'
-import { login } from '@/libs/data-layer/auth/client'
+import { login, parseReturnPath } from '@/libs/data-layer/auth/client'
 import ButtonPrimary from '@/libs/design/ButtonPrimary'
 import { FieldList } from '@/libs/design/FormField'
 import { getString } from '@/libs/utils/common'
@@ -29,11 +29,26 @@ const FIELDS: FormField[] = [
   },
 ]
 
-export default function LoginForm() {
+interface Props {
+  inPlace?: boolean
+  onSuccess?: () => void
+}
+
+export default function LoginForm(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <LoginFormFields {...props} />
+    </Suspense>
+  )
+}
+
+function LoginFormFields({ inPlace = false, onSuccess }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
+
   const router = useRouter()
+  const searchParams = useSearchParams()
 
   async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -66,7 +81,12 @@ export default function LoginForm() {
     toast.success('Logged in successfully', {
       duration: 3000,
     })
-    router.replace('/dashboard')
+
+    if (inPlace) {
+      onSuccess?.()
+    } else {
+      router.replace(parseReturnPath(searchParams.get('next')) ?? '/dashboard')
+    }
   }
 
   const hasFieldErrors = Object.keys(errors).length > 0

@@ -1,4 +1,5 @@
 import { HTTPError } from 'ky'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import 'server-only'
@@ -33,7 +34,15 @@ export async function requireUser() {
   const { data: user, error } = await getUser()
 
   if (error) throw error
-  if (!user) redirect('/login')
+  if (!user) {
+    const returnPath = await buildRedirectWithNext('/login')
+    redirect(returnPath)
+  }
 
   return user
+}
+
+async function buildRedirectWithNext(path = '/login') {
+  const returnPath = (await headers()).get('x-devink-return-path')
+  return returnPath ? `${path}?${new URLSearchParams({ next: returnPath })}` : path
 }
