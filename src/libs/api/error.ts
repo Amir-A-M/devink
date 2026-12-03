@@ -1,4 +1,8 @@
-import { HTTPError } from 'ky'
+import { HTTPError, isHTTPError, isNetworkError, isTimeoutError } from 'ky'
+
+export function isBackendUnavailable(error: unknown) {
+  return isNetworkError(error) || isTimeoutError(error) || (isHTTPError(error) && error.response.status >= 500)
+}
 
 export interface LaravelValidationError {
   message: string

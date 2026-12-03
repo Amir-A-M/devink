@@ -3,6 +3,7 @@
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 
+import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice'
 import LoginForm from '@/components/auth/LoginForm'
 import Logo from '@/components/common/site/Logo'
 import { Button } from '@/libs/design/Button'
@@ -14,7 +15,7 @@ interface Props {
 }
 
 export default function LoginDialog({ onClose }: Props) {
-  const { user } = useAuth()
+  const { user, authAvailable, serviceUnavailable, retryProfile } = useAuth()
 
   if (user || (user === undefined && !onClose)) return null
 
@@ -32,14 +33,21 @@ export default function LoginDialog({ onClose }: Props) {
           <Logo variant="withText" />
         </div>
 
-        <LoginForm inPlace onSuccess={onClose} />
+        {authAvailable && !serviceUnavailable && (
+          <>
+            <LoginForm inPlace onSuccess={onClose} />
 
-        <div className="mt-6 block text-center text-sm text-neutral-700 dark:text-neutral-300">
-          New user? {` `}
-          <Link href="/signup" className="font-medium underline">
-            Create an account
-          </Link>
-        </div>
+            <div className="mt-6 block text-center text-sm text-neutral-700 dark:text-neutral-300">
+              New user? {` `}
+              <Link href="/signup" className="font-medium underline">
+                Create an account
+              </Link>
+            </div>
+          </>
+        )}
+        {(!authAvailable || serviceUnavailable) && (
+          <BackendUnavailableNotice preview={!authAvailable} onRetry={retryProfile} onGoHome={onClose} />
+        )}
       </DialogBody>
     </Dialog>
   )

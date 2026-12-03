@@ -3,12 +3,13 @@
 import type { SubmitEvent } from 'react'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { FieldErrors, FormField } from '@/libs/design/FormField'
 
-import { getValidationErrors } from '@/libs/api/error'
+import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice'
+import { getValidationErrors, isBackendUnavailable } from '@/libs/api/error'
 import { login, parseReturnPath } from '@/libs/data-layer/auth/client'
 import ButtonPrimary from '@/libs/design/ButtonPrimary'
 import { FieldList } from '@/libs/design/FormField'
@@ -46,6 +47,8 @@ function LoginFormFields({ inPlace = false, onSuccess }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
+  const [serviceUnavailable, setServiceUnavailable] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -54,6 +57,7 @@ function LoginFormFields({ inPlace = false, onSuccess }: Props) {
     e.preventDefault()
     setErrors({})
     setMessage('')
+    setServiceUnavailable(false)
     setPending(true)
 
     const fd = new FormData(e.currentTarget)
@@ -71,6 +75,11 @@ function LoginFormFields({ inPlace = false, onSuccess }: Props) {
       const validation = getValidationErrors(error)
       if (validation) {
         setErrors(validation.errors)
+        return
+      }
+
+      if (isBackendUnavailable(error)) {
+        setServiceUnavailable(true)
         return
       }
 
@@ -92,7 +101,7 @@ function LoginFormFields({ inPlace = false, onSuccess }: Props) {
   const hasFieldErrors = Object.keys(errors).length > 0
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-3">
+    <form ref={formRef} onSubmit={onSubmit} className="grid grid-cols-1 gap-3">
       <FieldList fields={FIELDS} errors={errors} />
 
       {message && !hasFieldErrors && (
@@ -101,9 +110,13 @@ function LoginFormFields({ inPlace = false, onSuccess }: Props) {
         </p>
       )}
 
-      <ButtonPrimary type="submit" disabled={pending}>
-        {pending ? 'Logging in...' : 'Login'}
-      </ButtonPrimary>
+      {serviceUnavailable ? (
+        <BackendUnavailableNotice onRetry={() => formRef.current?.requestSubmit()} />
+      ) : (
+        <ButtonPrimary type="submit" disabled={pending}>
+          {pending ? 'Logging in...' : 'Login'}
+        </ButtonPrimary>
+      )}
     </form>
   )
 }

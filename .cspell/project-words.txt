@@ -54,6 +54,7 @@ justo
 labore
 lacinia
 lacus
+Laravel
 lectus
 lobortis
 Mauris

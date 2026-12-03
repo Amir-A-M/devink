@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
+import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice'
 import LoginForm from '@/components/auth/LoginForm'
 import Logo from '@/components/common/site/Logo'
+import { authAvailable } from '@/config/auth'
 
 const Page = () => {
   return (
@@ -12,14 +14,20 @@ const Page = () => {
       </div>
 
       <div className="mx-auto max-w-md space-y-6">
-        <LoginForm />
+        {authAvailable ? (
+          <>
+            <LoginForm />
 
-        <div className="block text-center text-sm text-neutral-700 dark:text-neutral-300">
-          New user? {` `}
-          <Link href="/signup" className="font-medium underline">
-            Create an account
-          </Link>
-        </div>
+            <div className="block text-center text-sm text-neutral-700 dark:text-neutral-300">
+              New user? {` `}
+              <Link href="/signup" className="font-medium underline">
+                Create an account
+              </Link>
+            </div>
+          </>
+        ) : (
+          <BackendUnavailableNotice preview />
+        )}
       </div>
     </div>
   )

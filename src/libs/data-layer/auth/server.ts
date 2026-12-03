@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import 'server-only'
 
+import { authAvailable } from '@/config/auth'
+import { isBackendUnavailable } from '@/libs/api/error'
 import { serverApi } from '@/libs/api/server'
 import { tryCatch } from '@/libs/utils/try-catch'
 
@@ -19,6 +21,8 @@ export const COOKIE_OPTIONS = {
 } as const
 
 export const getUser = cache(async () => {
+  if (!authAvailable) return { data: null, error: null }
+
   const { data, error } = await tryCatch(
     serverApi.get('/accounts/profile/private', { cache: 'no-store' }).json<ProfileResponse>()
   )
@@ -33,6 +37,7 @@ export const getUser = cache(async () => {
 export async function requireUser() {
   const { data: user, error } = await getUser()
 
+  if (isBackendUnavailable(error)) return null
   if (error) throw error
   if (!user) {
     const returnPath = await buildRedirectWithNext('/login')

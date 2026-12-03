@@ -6,7 +6,9 @@ import { Suspense } from 'react'
 import { Toaster } from 'sonner'
 
 import NavigationProgress from '@/components/common/navigation/NavigationProgress'
+import { authAvailable } from '@/config/auth'
 import { siteConfig } from '@/config/site'
+import { AuthAvailabilityProvider } from '@/libs/providers/auth-availability'
 import ThemeProvider from '@/libs/providers/theme-provider'
 
 import ThemeScript from './_components/ThemeScript'
@@ -100,7 +102,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavigationProgress />
         </Suspense>
         <ThemeProvider>
-          <div>{children}</div>
+          <AuthAvailabilityProvider available={authAvailable}>
+            <div>{children}</div>
+          </AuthAvailabilityProvider>
           <Toaster richColors position="bottom-right" />
         </ThemeProvider>
       </body>

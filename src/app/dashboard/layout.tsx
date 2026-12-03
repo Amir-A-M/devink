@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 
+import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice'
 import DashboardLayout from '@/components/layout/DashboardLayout'
 import { requireUser } from '@/libs/data-layer/auth/server'
 
 export default async function Layout({ children }: { children: ReactNode }) {
   const user = await requireUser()
+  if (!user) return <BackendUnavailableNotice />
 
   return (
     <DashboardLayout
