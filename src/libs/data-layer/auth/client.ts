@@ -6,7 +6,15 @@ import { siteConfig } from '@/config/site'
 import { api } from '@/libs/api/client'
 import { swrKeys } from '@/libs/data-layer/cacheKeys'
 
-import type { LoginPayload, LoginResponse, ProfileResponse, RegisterPayload, RegisterResponse } from './types'
+import type {
+  LoginPayload,
+  LoginResponse,
+  ProfileResponse,
+  RegisterPayload,
+  RegisterResponse,
+  ResetPasswordPayload,
+  ResetPasswordResponse,
+} from './types'
 
 import { LOGIN_PATH, REGISTER_PATH } from './paths'
 
@@ -24,6 +32,9 @@ export const register = (payload: RegisterPayload) =>
 
 export const forgotPassword = (email: string) =>
   api.post('accounts/auth/forgot-password', { json: { email } }).json<{ message: string }>()
+
+export const resetPassword = (payload: ResetPasswordPayload) =>
+  api.post('/accounts/auth/reset-password', { json: payload }).json<ResetPasswordResponse>()
 
 export const logout = () => api.post('accounts/auth/logout').json()
 

@@ -9,6 +9,17 @@ export interface LoginResponse {
   token: string
 }
 
+export interface ResetPasswordPayload {
+  email: string
+  password: string
+  password_confirmation: string
+}
+
+export interface ResetPasswordResponse {
+  message: string
+  user: { id: number; email: string }
+}
+
 export interface RegisterPayload {
   email: string
   password: string
