@@ -1,13 +1,20 @@
-import type { FC, SVGProps } from 'react'
+import { Loading03Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 
-import { LoaderCircle } from 'lucide-react'
+import { cn } from '../utils/tiptap-utils'
 
-interface Props extends SVGProps<SVGSVGElement> {
+interface Props {
+  size?: number
   className?: string
 }
 
-const SpinLoading: FC<Props> = ({ className, ...props }) => {
-  return <LoaderCircle className={`size-12 animate-spin text-white ${className}`} aria-hidden="true" {...props} />
+export default function SpinLoading({ size, className }: Props) {
+  return (
+    <HugeiconsIcon
+      icon={Loading03Icon}
+      size={size ?? 48}
+      className={cn('animate-spin', className)}
+      aria-hidden="true"
+    />
+  )
 }
-
-export default SpinLoading

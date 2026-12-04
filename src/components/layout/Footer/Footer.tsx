@@ -73,7 +73,7 @@ const Footer: React.FC = () => {
       <div className="container grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-8 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-10">
         <div className="col-span-2 grid grid-cols-4 gap-5 md:col-span-4 lg:flex lg:flex-col lg:md:col-span-1">
           <div className="col-span-2 md:col-span-1">
-            <Logo size="size-10" />
+            <Logo variant="withText" size="max-w-38" />
           </div>
           <div className="col-span-2 flex items-center md:col-span-3">
             <SocialsList1 />

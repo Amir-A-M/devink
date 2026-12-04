@@ -25,7 +25,7 @@ const Input = ({
       type={type}
       data-slot="control"
       className={clsx(
-        'block w-full border-neutral-200 bg-white focus:border-primary-300 focus:ring-3 focus:ring-primary-200/50 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:ring-primary-600/25',
+        'block w-full border-neutral-200 bg-white focus:border-primary-300 focus:ring-3 focus:ring-primary-200/50 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:ring-primary-600/25',
         rounded,
         fontClass,
         sizeClass,

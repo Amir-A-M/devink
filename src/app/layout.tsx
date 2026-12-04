@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from 'next'
 
-import { Be_Vietnam_Pro } from 'next/font/google'
-
 import '@/styles/tailwind.css'
+import { Be_Vietnam_Pro } from 'next/font/google'
 import { Suspense } from 'react'
+import { Toaster } from 'sonner'
 
 import NavigationProgress from '@/components/common/navigation/NavigationProgress'
+import { authAvailable } from '@/config/auth'
 import { siteConfig } from '@/config/site'
+import { AuthAvailabilityProvider } from '@/libs/providers/auth-availability'
 import ThemeProvider from '@/libs/providers/theme-provider'
+
+import ThemeScript from './_components/ThemeScript'
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin'],
@@ -50,14 +54,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  colorScheme: 'light dark',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#111827' },
   ],
 }
-
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark-mode'){document.documentElement.classList.add('dark')}}catch(e){}})()`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="preconnect" href="https://images.pexels.com" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -101,7 +102,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavigationProgress />
         </Suspense>
         <ThemeProvider>
-          <div>{children}</div>
+          <AuthAvailabilityProvider available={authAvailable}>
+            <div>{children}</div>
+          </AuthAvailabilityProvider>
+          <Toaster richColors position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>
