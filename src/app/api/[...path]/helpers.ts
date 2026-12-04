@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
-import { CREDENTIAL_PATHS } from '@/libs/data-layer/auth/paths'
+import { SET_TOKEN_PATHS } from '@/libs/data-layer/auth/paths'
 import { COOKIE_OPTIONS, TOKEN_COOKIE } from '@/libs/data-layer/auth/server'
 import { tryCatch } from '@/libs/utils/try-catch'
 
@@ -46,7 +46,7 @@ export async function buildResponse(upstream: Response, path: string) {
     return NextResponse.json({ message: 'Invalid JSON from upstream' }, { status: 502 })
   }
 
-  if (CREDENTIAL_PATHS.includes(path) && upstream.ok && json?.token) {
+  if (SET_TOKEN_PATHS.includes(path) && upstream.ok && json?.token) {
     const { token, ...rest } = json
     const res = NextResponse.json(rest, { status: upstream.status })
     res.cookies.set(TOKEN_COOKIE, token, COOKIE_OPTIONS)
