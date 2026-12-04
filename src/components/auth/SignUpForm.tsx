@@ -1,19 +1,15 @@
 'use client'
 
-import type { SubmitEvent } from 'react'
-
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 import { toast } from 'sonner'
 
-import type { FieldErrors, FormField } from '@/libs/design/FormField'
+import type { FormField } from '@/libs/design/FormField'
 
-import { getValidationErrors } from '@/libs/api/error'
 import { register } from '@/libs/data-layer/auth/client'
-import ButtonPrimary from '@/libs/design/ButtonPrimary'
-import { FieldList } from '@/libs/design/FormField'
+import { useAuthForm } from '@/libs/hooks/use-auth-form'
 import { getString } from '@/libs/utils/common'
-import { tryCatch } from '@/libs/utils/try-catch'
+
+import AuthForm from './AuthForm'
 
 const FIELDS: FormField[] = [
   { name: 'email', label: 'Email address', type: 'email', autoComplete: 'email', placeholder: 'example@example.com' },
@@ -30,65 +26,38 @@ const FIELDS: FormField[] = [
 ]
 
 export default function SignUpForm() {
-  const [errors, setErrors] = useState<FieldErrors>({})
-  const [message, setMessage] = useState('')
-  const [pending, setPending] = useState(false)
   const router = useRouter()
-
-  async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setErrors({})
-    setMessage('')
-    setPending(true)
-
-    const fd = new FormData(e.currentTarget)
-
-    const { error } = await tryCatch(
+  const { errors, errorMessage, pending, onSubmit } = useAuthForm({
+    request: (formData) =>
       register({
-        username: getString(fd, 'username'),
-        full_name: getString(fd, 'full_name'),
-        email: getString(fd, 'email'),
-        password: getString(fd, 'password'),
-        password_confirmation: getString(fd, 'password_confirmation'),
+        username: getString(formData, 'username'),
+        full_name: getString(formData, 'full_name'),
+        email: getString(formData, 'email'),
+        password: getString(formData, 'password'),
+        password_confirmation: getString(formData, 'password_confirmation'),
+      }),
+    onSuccess() {
+      toast.success('Registered successfully', {
+        description:
+          'We sent a verification link to your email address. Please check your inbox (and spam folder) to verify your account.',
+        duration: 4000,
       })
-    )
-
-    setPending(false)
-
-    if (error) {
-      const validation = getValidationErrors(error)
-      if (validation) {
-        setErrors(validation.errors)
-        return
-      }
-
-      setMessage(error.message || 'Something went wrong')
-      return
-    }
-
-    toast.success('Registered successfully', {
-      description:
-        'We sent a verification link to your email address. Please check your inbox (and spam folder) to verify your account.',
-      duration: 4000,
-    })
-    router.replace('/dashboard')
-  }
-
-  const hasFieldErrors = Object.keys(errors).length > 0
+      router.replace('/dashboard')
+      return undefined
+    },
+  })
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-3">
-      <FieldList fields={FIELDS} errors={errors} />
-
-      {message && !hasFieldErrors && (
-        <p role="alert" className="text-sm text-red-600">
-          {message}
-        </p>
-      )}
-
-      <ButtonPrimary type="submit" disabled={pending}>
-        {pending ? 'Creating account…' : 'Continue'}
-      </ButtonPrimary>
-    </form>
+    <AuthForm
+      fields={FIELDS}
+      errors={errors}
+      errorMessage={errorMessage}
+      onSubmit={onSubmit}
+      submitButton={{
+        pending,
+        pendingLabel: 'Creating account…',
+        label: 'Continue',
+      }}
+    />
   )
 }
