@@ -21,15 +21,16 @@ export default function LoginDialog({ onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose ?? (() => undefined)} className="relative" aria-label="Log in to Devink">
-      <div className="absolute end-4 top-4">
+      <div className="absolute inset-e-4 top-4">
         {onClose && (
           <Button plain type="button" onClick={onClose} aria-label="Close login dialog">
             <XMarkIcon aria-hidden="true" />
           </Button>
         )}
       </div>
+
       <DialogBody>
-        <div className="my-16 flex justify-center">
+        <div className="my-14 flex justify-center">
           <Logo variant="withText" />
         </div>
 

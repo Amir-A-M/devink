@@ -7,11 +7,11 @@ const Page = () => {
   return (
     <div className="container">
       <h1 className="sr-only">Create your Devink account</h1>
-      <div className="my-16 flex justify-center">
+      <div className="my-14 flex justify-center">
         <Logo variant="withText" />
       </div>
 
-      <div className="mx-auto max-w-md space-y-6">
+      <div className="mx-auto max-w-md space-y-7">
         <SignUpForm />
 
         <div className="block text-center text-sm text-neutral-700 dark:text-neutral-300">

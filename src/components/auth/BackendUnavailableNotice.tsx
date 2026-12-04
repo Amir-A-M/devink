@@ -43,7 +43,7 @@ export default function BackendUnavailableNotice({ preview = false, onRetry, onG
             <li key={name} className="relative min-w-0">
               <Icon aria-hidden="true" className="mx-auto size-9 text-neutral-500 dark:text-neutral-400" />
               {index < services.length - 1 && (
-                <ArrowLeftRight aria-hidden="true" className="absolute -end-2.5 top-2.5 size-4 text-neutral-400" />
+                <ArrowLeftRight aria-hidden="true" className="absolute -inset-e-2.5 top-2.5 size-4 text-neutral-400" />
               )}
               <span className="mt-2 block text-sm font-medium">{name}</span>
               <span className={`mt-1 flex flex-wrap items-center justify-center gap-1 text-xs ${status.color}`}>
