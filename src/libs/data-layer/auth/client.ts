@@ -22,6 +22,9 @@ export async function login(payload: LoginPayload) {
 export const register = (payload: RegisterPayload) =>
   api.post(REGISTER_PATH, { json: payload }).json<RegisterResponse>()
 
+export const forgotPassword = (email: string) =>
+  api.post('accounts/auth/forgot-password', { json: { email } }).json<{ message: string }>()
+
 export const logout = () => api.post('accounts/auth/logout').json()
 
 export function parseReturnPath(next: string | null) {

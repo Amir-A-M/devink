@@ -1,3 +1,5 @@
+import clsx from 'clsx'
+
 import { Field, Label } from './fieldset'
 import Input from './Input'
 import { Link } from './link'
@@ -8,6 +10,9 @@ export interface FormField {
   type: 'email' | 'password' | 'text'
   autoComplete: string
   placeholder?: string
+  value?: string
+  disabled?: boolean
+  required?: boolean
   className?: string
   labelAction?: {
     href: string
@@ -16,9 +21,9 @@ export interface FormField {
   error?: string
 }
 
-export function FormField({ name, label, type, autoComplete, labelAction, error, ...rest }: FormField) {
+export function FormField({ name, label, labelAction, error, className, ...rest }: FormField) {
   return (
-    <Field key={name} className={`block ${'className' in rest ? rest.className : ''}`}>
+    <Field key={name} className={clsx('block', className)}>
       <div className="flex items-center justify-between text-neutral-800 dark:text-neutral-200">
         <Label>{label}</Label>
         {labelAction && (
@@ -27,20 +32,14 @@ export function FormField({ name, label, type, autoComplete, labelAction, error,
           </Link>
         )}
       </div>
-      <Input
-        type={type}
-        name={name}
-        autoComplete={autoComplete}
-        placeholder={'placeholder' in rest ? rest.placeholder : undefined}
-        className="mt-1"
-      />
+      <Input className="mt-1" name={name} {...rest} />
       <p
         role={error ? 'alert' : undefined}
         className={`overflow-hidden text-sm text-red-600 transition-[min-height,margin-top,opacity] duration-200 ease-out ${
           error ? 'mt-1 min-h-5 opacity-100' : 'mt-0 min-h-0 opacity-0'
         }`}
       >
-        {error || ''}
+        {error ?? ''}
       </p>
     </Field>
   )
